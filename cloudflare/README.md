@@ -19,8 +19,8 @@ Create one rule, "KidzNook security headers", matching **All incoming requests**
 
 | Header | Value |
 | --- | --- |
-| `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: https://img.kidznook.org; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'` |
-| `Referrer-Policy` | `no-referrer` |
+| `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: https://img.kidznook.org; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'` |
+| `Referrer-Policy` | `same-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Strict-Transport-Security` | `max-age=31536000` |
@@ -52,7 +52,19 @@ After that, pushes to `worker/` deploy automatically.
 
 Un-hide a page after checking it: `npx wrangler kv key put --binding REPORTS hidden '[]' --remote` (or remove just that slug from the list).
 
-## 6. API token for GitHub Actions
+## 6. Web Analytics (visit counts)
+
+Cloudflare Web Analytics counts visits and page views without cookies, local storage or fingerprinting. It runs only in browsers that execute JavaScript, so most bots and crawlers are left out (unlike **Analytics & Logs → Traffic**, which counts every request).
+
+1. **Analytics & Logs → Web Analytics → Add a site**, choose `kidznook.org`, and keep **automatic setup** (Cloudflare adds the beacon script to each page at the edge; nothing to commit). If asked about EU visitors, either choice works.
+2. Make sure the security headers rule above has the updated `Content-Security-Policy` (it allows `https://static.cloudflareinsights.com` in `script-src`) and `Referrer-Policy: same-origin`. The site's `<meta>` CSP already allows it. Without both changes the browser blocks the counter or Cloudflare rejects its reports.
+   - Reports go to `https://kidznook.org/cdn-cgi/rum` (same site), so `connect-src 'self'` is enough.
+   - Cloudflare's hostname check needs the `Referer` header; `same-origin` sends it only to kidznook.org, never to other sites.
+3. Check: open the site, then in DevTools → Network look for `beacon.min.js` and a `rum` request with status 204, and no CSP errors in the console. Numbers show up in the dashboard within a few minutes.
+
+Don't also paste the manual JS snippet into the site: it would double-count, and it reports to `cloudflareinsights.com`, which the CSP doesn't allow.
+
+## 7. API token for GitHub Actions
 
 **My Profile → API Tokens → Create Token → Custom token** with these permissions:
 

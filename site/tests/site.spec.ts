@@ -64,6 +64,15 @@ for (const path of ['/', '/pack/test-pets/', '/a/rabbit/', '/grown-ups/', '/ask/
   });
 }
 
+test('CSP allows only Cloudflare Web Analytics from outside, and referrers stay on this site', async ({ page }) => {
+  await page.goto('/');
+  const csp = (await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'))!;
+  const scriptSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src'))!;
+  expect(scriptSrc.split(/\s+/).filter((s) => /^https?:/.test(s))).toEqual(['https://static.cloudflareinsights.com']);
+  expect(csp).toContain("connect-src 'self'");
+  await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'same-origin');
+});
+
 test('search finds approved articles under the strict CSP', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
