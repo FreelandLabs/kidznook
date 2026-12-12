@@ -43,6 +43,13 @@ const companyUrl = import.meta.env.PUBLIC_COMPANY_URL || '';
     <ul>
       <li>No accounts, no ads, no cookies, and nothing that follows a child from page to page or site to site.</li>
       <li>To show the “Popular right now” list, each article adds one to a daily count for that article, once per visit. Only the article's name is sent: no IP addresses, device details or anything about the reader is stored, and counts older than 90 days are deleted.</li>
+      <li>
+        To know how many people use KidzNook, we count visits with Cloudflare Web Analytics. It is cookie-less: it saves
+        nothing on this device, and it doesn't fingerprint anyone or follow them from site to site. Cloudflare says it
+        does not store IP addresses or anything else that identifies a person. We see only totals, such as visits per
+        page, country, browser type and how fast pages load. The counter runs only in a real browser, so most bots
+        and search-engine crawlers aren't counted.
+      </li>
       <li>Text size and similar settings are kept only on this device.</li>
       <li>The “Something's wrong?” buttons send only the page name and the reason tapped. No names, no typing, no device details are stored.</li>
       <li>Topic requests (from the <a href="/ask/">Ask Jasper</a> page) store only the topic words and a count. Nothing about who asked is kept.</li>
