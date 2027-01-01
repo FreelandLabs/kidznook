@@ -25,7 +25,7 @@ jobs:
       IRIS_LLM_MODEL: ${{ vars.IRIS_LLM_MODEL || 'claude-haiku-5-5' }}
       IRIS_CONTACT: ${{ vars.IRIS_CONTACT }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

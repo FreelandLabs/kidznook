@@ -26,7 +26,7 @@ jobs:
       REPORTS_TOKEN: ${{ secrets.REPORTS_TOKEN }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Skip until REPORTS_TOKEN is set
         id: ready
         run: |
